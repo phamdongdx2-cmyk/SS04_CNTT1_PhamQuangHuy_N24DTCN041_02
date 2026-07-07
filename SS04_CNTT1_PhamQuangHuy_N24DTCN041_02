@@ -1,0 +1,78 @@
+1. Nội dung Prompt sau khi tối ưu (Áp dụng cấu trúc 5 thành phần)
+[1. Vai trò (Role)]
+Bạn là một Chuyên gia gỡ lỗi Java (Java Debugger) dày dặn kinh nghiệm, có hiểu biết sâu sắc về các nguyên lý lập trình hướng đối tượng (OOP).
+
+[2. Bối cảnh (Context)]
+Tôi đang chạy thử nghiệm một lớp Java quản lý người dùng (UserManager) và gặp lỗi sập chương trình nghiêm trọng ngay khi ứng dụng vừa khởi chạy.
+
+[3. Dữ liệu đầu vào (Input Data)]
+
+Mã nguồn gây lỗi:
+
+Java
+import java.util.List;
+
+public class UserManager {
+    private List<String> users; // Lỗi: Danh sách chưa được khởi tạo (null)
+  
+    public void addUser(String user) {
+        users.add(user); // Dòng gây lỗi NullPointerException
+    }
+}
+Dấu vết lỗi xuất hiện ở Console (Stack Trace):
+
+Plaintext
+Exception in thread "main" java.lang.NullPointerException: Cannot invoke "java.util.List.add(Object)" because "this.users" is null
+    at UserManager.addUser(UserManager.java:7)
+    at Main.main(Main.java:6)
+[4. Nhiệm vụ cụ thể (Task)]
+Hãy thực hiện các công việc sau:
+
+Phân tích và giải thích rõ nguyên nhân gốc rễ (Root Cause) của lỗi NullPointerException dựa trên Stack Trace đã cung cấp.
+
+Đề xuất cách sửa chữa an toàn nhất bằng cách khởi tạo danh sách thông qua ArrayList.
+
+[5. Tiêu chuẩn đầu ra (Output Indicator) & Ràng buộc]
+
+Phần giải thích nguyên nhân phải ngắn gọn, dễ hiểu.
+
+Giải pháp sửa lỗi bắt buộc phải giữ nguyên tính bao đóng (Encapsulation) của lập trình hướng đối tượng OOP (không công khai trực tiếp thuộc tính ra ngoài).
+
+Cung cấp đoạn mã nguồn Java sau khi sửa đổi hoàn chỉnh, đặt gọn gàng trong khối code markdown.
+
+2. Đoạn mã nguồn Java hoàn chỉnh và an toàn do AI sinh ra
+Nguyên nhân gốc rễ (Root Cause)
+Lỗi NullPointerException xảy ra do thuộc tính private List<String> users; mới chỉ được khai báo kiểu dữ liệu (Interface List) chứ chưa được cấp phát vùng nhớ cụ thể (chưa khởi tạo bằng một class triển khai như ArrayList). Do đó, giá trị mặc định của nó là null. Khi phương thức addUser gọi lệnh users.add(user), chương trình cố gắng tương tác với một đối tượng null dẫn đến sập ứng dụng.
+
+Mã nguồn Java đã sửa đổi (Bảo đảm tính Encapsulation)
+Java
+import java.util.ArrayList;
+import java.util.List;
+
+public class UserManager {
+    // Giữ thuộc tính là private để bảo đảm tính bao đóng (Encapsulation)
+    private List<String> users; 
+
+    // Constructor khởi tạo danh sách an toàn, tránh NullPointerException
+    public UserManager() {
+        this.users = new ArrayList<>();
+    }
+
+    /**
+     * Thêm người dùng mới vào hệ thống.
+     * Có bọc lót kiểm tra giá trị đầu vào để tăng độ an toàn.
+     */
+    public void addUser(String user) {
+        if (user != null && !user.trim().isEmpty()) {
+            this.users.add(user);
+        }
+    }
+
+    /**
+     * Cung cấp phương thức lấy danh sách an toàn dưới dạng Read-Only,
+     * ngăn chặn việc phá vỡ tính bao đóng từ bên ngoài.
+     */
+    public List<String> getUsers() {
+        return new ArrayList<>(this.users);
+    }
+}
